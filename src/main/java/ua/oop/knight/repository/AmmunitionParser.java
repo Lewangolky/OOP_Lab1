@@ -1,10 +1,3 @@
-/*
- * AmmunitionParser.java
- *
- * Version 1.0
- *
- * 2026-10-10
- */
 package ua.oop.knight.repository;
 
 import java.math.BigDecimal;
@@ -22,24 +15,8 @@ import ua.oop.knight.model.ammunition.weapon.Dagger;
 import ua.oop.knight.model.ammunition.weapon.Mace;
 import ua.oop.knight.model.ammunition.weapon.Sword;
 
-/**
- * Converts a text record into a piece of ammunition.
- *
- * <p>A record consists of fields separated by {@value #SEPARATOR}:
- * <pre>
- * type;name;weight;price;&lt;type specific fields&gt;
- *
- * HELMET;name;weight;price;material;protection;visor
- * CUIRASS|GAUNTLETS|GREAVES;name;weight;price;material;protection
- * SHIELD;name;weight;price;material;protection;blockChance
- * SWORD;name;weight;price;damage;bladeLength
- * MACE;name;weight;price;damage;spiked
- * DAGGER;name;weight;price;damage
- * </pre>
- */
 public class AmmunitionParser {
 
-    /** Separator of the fields in a record. */
     public static final String SEPARATOR = ";";
 
     private static final int TYPE = 0;
@@ -52,14 +29,6 @@ public class AmmunitionParser {
     private static final int DAMAGE = 4;
     private static final int WEAPON_EXTRA = 5;
 
-    /**
-     * Parses a single record.
-     *
-     * @param record text record
-     * @return the described item
-     * @throws IllegalArgumentException if the record is malformed or
-     *                                  describes an invalid item
-     */
     public Ammunition parse(String record) {
         Objects.requireNonNull(record, "Record must not be null");
         String[] fields = record.split(SEPARATOR, -1);

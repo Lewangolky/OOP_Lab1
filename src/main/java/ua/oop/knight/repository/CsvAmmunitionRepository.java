@@ -1,10 +1,3 @@
-/*
- * CsvAmmunitionRepository.java
- *
- * Version 1.0
- *
- * 2026-10-10
- */
 package ua.oop.knight.repository;
 
 import java.io.IOException;
@@ -18,13 +11,6 @@ import java.util.Objects;
 import ua.oop.knight.exception.ConfigurationException;
 import ua.oop.knight.model.ammunition.Ammunition;
 
-/**
- * Repository that reads ammunition from a text file, one record per
- * line. Blank lines and lines starting with {@value #COMMENT_PREFIX}
- * are skipped.
- *
- * @see AmmunitionParser
- */
 public class CsvAmmunitionRepository implements AmmunitionRepository {
 
     /** Prefix of a comment line. */
@@ -36,25 +22,12 @@ public class CsvAmmunitionRepository implements AmmunitionRepository {
     private final Path file;
     private final AmmunitionParser parser;
 
-    /**
-     * Creates a repository backed by the given file.
-     *
-     * @param file   file with ammunition records
-     * @param parser converter of a record into an item
-     */
     public CsvAmmunitionRepository(Path file, AmmunitionParser parser) {
         this.file = Objects.requireNonNull(file, "File must not be null");
         this.parser = Objects.requireNonNull(parser,
                 "Parser must not be null");
     }
 
-    /**
-     * Reads all the ammunition from the file.
-     *
-     * @return items in the order they appear in the file
-     * @throws ConfigurationException if the file cannot be read or
-     *                                contains an invalid record
-     */
     @Override
     public List<Ammunition> findAll() {
         List<String> lines = readLines();

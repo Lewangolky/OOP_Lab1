@@ -1,0 +1,10 @@
+# Spare ammunition kept in the armory; same format as ammunition.csv
+
+HELMET;Bascinet;2.0;95.00;STEEL;28;true
+HELMET;Kettle Hat;1.6;45.00;IRON;18;false
+CUIRASS;Mail Hauberk;10.5;220.00;CHAIN_MAIL;40
+GAUNTLETS;Leather Gloves;0.4;15.00;LEATHER;4
+SHIELD;Kite Shield;5.2;110.00;IRON;34;30
+SWORD;Arming Sword;1.2;200.00;38;80
+MACE;Flanged Mace;2.3;180.00;40;false
+MACE;Morning Star;2.6;160.00;44;true

@@ -41,6 +41,7 @@ class KnightConfigTest {
         properties.setProperty(KnightConfig.KNIGHT_NAME_KEY, "Sir Galahad");
         properties.setProperty(KnightConfig.MAX_CARRY_WEIGHT_KEY, "40.5");
         properties.setProperty(KnightConfig.AMMUNITION_FILE_KEY, "ammo.csv");
+        properties.setProperty(KnightConfig.ARMORY_FILE_KEY, "armory.csv");
     }
 
     @Test
@@ -49,7 +50,8 @@ class KnightConfigTest {
         Files.write(configFile, List.of("# knight",
                 "knight.name = Sir Percival ",
                 "knight.maxCarryWeight=35",
-                "ammunition.file=data/ammo.csv"), StandardCharsets.UTF_8);
+                "ammunition.file=data/ammo.csv",
+                "armory.file=data/armory.csv"), StandardCharsets.UTF_8);
 
         KnightConfig config = KnightConfig.load(configFile);
 
@@ -57,6 +59,8 @@ class KnightConfigTest {
         assertEquals(35, config.getMaxCarryWeight());
         assertEquals(tempDir.toAbsolutePath().resolve("data/ammo.csv"),
                 config.getAmmunitionFile());
+        assertEquals(tempDir.toAbsolutePath().resolve("data/armory.csv"),
+                config.getArmoryFile());
     }
 
     @Test
@@ -79,6 +83,7 @@ class KnightConfigTest {
         assertEquals("Sir Galahad", config.getKnightName());
         assertEquals(40, config.getMaxCarryWeight());
         assertTrue(Files.isRegularFile(config.getAmmunitionFile()));
+        assertTrue(Files.isRegularFile(config.getArmoryFile()));
     }
 
     @Test
@@ -105,7 +110,8 @@ class KnightConfigTest {
     @ParameterizedTest
     @ValueSource(strings = {KnightConfig.KNIGHT_NAME_KEY,
             KnightConfig.MAX_CARRY_WEIGHT_KEY,
-            KnightConfig.AMMUNITION_FILE_KEY})
+            KnightConfig.AMMUNITION_FILE_KEY,
+            KnightConfig.ARMORY_FILE_KEY})
     void missingParameterIsReported(String key) {
         properties.remove(key);
 

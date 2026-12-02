@@ -3,7 +3,8 @@
 Лабораторна робота №1 з ООП. Консольний застосунок, який:
 
 1. описує ієрархію амуніції лицаря;
-2. екіпірує лицаря амуніцією з файлу;
+2. екіпірує лицаря амуніцією з файлу, дозволяє вдягати предмети зі зброярні
+   (armory), знімати їх, додавати нові предмети та видаляти зі зброярні;
 3. рахує загальну вартість амуніції;
 4. сортує амуніцію за вагою;
 5. шукає амуніцію в заданому діапазоні цін.
@@ -36,7 +37,7 @@ Ammunition (abstract)            name, weight, price; getSlot(), getDetails()
 | Пакет | Призначення |
 |-------|-------------|
 | `ua.oop.knight` | точка входу `Main` |
-| `ua.oop.knight.model` | `Knight`, `EquipmentSlot` |
+| `ua.oop.knight.model` | `Knight`, `Armory` (зброярня), `EquipmentSlot` |
 | `ua.oop.knight.model.ammunition` | базовий клас `Ammunition` |
 | `ua.oop.knight.model.ammunition.armor` | обладунки та `Material` |
 | `ua.oop.knight.model.ammunition.weapon` | зброя |
@@ -51,7 +52,9 @@ Ammunition (abstract)            name, weight, price; getSlot(), getDetails()
 `config/knight.properties` — ім'я лицаря, максимальна вага та шлях до файлу
 амуніції (відносно каталогу `config`).
 
-`config/ammunition.csv` — амуніція, по одному предмету в рядку, поля розділені
+`config/armory.csv` — запасні предмети у зброярні (той самий формат).
+
+`config/ammunition.csv` — початкова амуніція лицаря, по одному предмету в рядку, поля розділені
 `;`. Рядки, що починаються з `#`, ігноруються. Формат кожного типу описано
 в коментарі на початку файлу.
 

@@ -1,10 +1,3 @@
-/*
- * MainTest.java
- *
- * Version 1.0
- *
- * 2026-10-10
- */
 package ua.oop.knight;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -38,6 +31,19 @@ class MainTest {
         assertTrue(output.startsWith("Knight: Sir Galahad (items: 7"));
         assertTrue(output.contains("Total cost: 1235.00 gold"));
         assertTrue(output.contains("Farewell!"));
+    }
+
+    @Test
+    void knightCanBeReequippedFromArmory() throws IOException {
+        Path config = writeConfig("Sir Bors", "10",
+                "SWORD;Arming Sword;1.2;200;40;80");
+
+        String output = run(new String[] {config.toString()},
+                "3", "1", "2", "0");
+
+        assertTrue(output.contains("Sir Bors put on Flanged Mace"));
+        assertTrue(output.contains("Arming Sword returned to the armory"));
+        assertTrue(output.contains(" 1. Sword     Arming Sword"));
     }
 
     @Test
@@ -104,10 +110,14 @@ class MainTest {
             String... ammunition) throws IOException {
         Files.write(tempDir.resolve("ammo.csv"), List.of(ammunition),
                 StandardCharsets.UTF_8);
+        Files.write(tempDir.resolve("armory.csv"),
+                List.of("MACE;Flanged Mace;2.3;180;40;false"),
+                StandardCharsets.UTF_8);
         Path config = tempDir.resolve("knight.properties");
         Files.write(config, List.of("knight.name=" + name,
                 "knight.maxCarryWeight=" + maxWeight,
-                "ammunition.file=ammo.csv"), StandardCharsets.UTF_8);
+                "ammunition.file=ammo.csv",
+                "armory.file=armory.csv"), StandardCharsets.UTF_8);
         return config;
     }
 

@@ -1,10 +1,3 @@
-/*
- * ConsoleMenu.java
- *
- * Version 1.0
- *
- * 2026-10-10
- */
 package ua.oop.knight.ui;
 
 import java.io.InputStream;
@@ -13,64 +6,79 @@ import java.math.BigDecimal;
 import java.util.List;
 import java.util.Locale;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.Scanner;
 
+import ua.oop.knight.exception.KnightException;
+import ua.oop.knight.model.Armory;
 import ua.oop.knight.model.Knight;
 import ua.oop.knight.model.ammunition.Ammunition;
+import ua.oop.knight.repository.AmmunitionParser;
 import ua.oop.knight.service.AmmunitionService;
+import ua.oop.knight.service.EquipmentService;
 
-/**
- * Minimal text menu for inspecting the ammunition of a knight.
- */
 public class ConsoleMenu {
 
-    /** Option that shows the equipment and its cost. */
     public static final String SHOW_EQUIPMENT = "1";
-
-    /** Option that sorts the ammunition by weight. */
-    public static final String SORT_BY_WEIGHT = "2";
-
-    /** Option that searches the ammunition by price range. */
-    public static final String FIND_BY_PRICE = "3";
-
-    /** Option that closes the menu. */
+    public static final String SHOW_ARMORY = "2";
+    public static final String EQUIP = "3";
+    public static final String UNEQUIP = "4";
+    public static final String ADD_TO_ARMORY = "5";
+    public static final String REMOVE_FROM_ARMORY = "6";
+    public static final String SORT_BY_WEIGHT = "7";
+    public static final String FIND_BY_PRICE = "8";
     public static final String EXIT = "0";
 
     private static final String MENU = String.join(System.lineSeparator(),
             "",
             SHOW_EQUIPMENT + " - Show equipment and total cost",
+            SHOW_ARMORY + " - Show armory",
+            EQUIP + " - Equip item from armory",
+            UNEQUIP + " - Take off item",
+            ADD_TO_ARMORY + " - Add new item to armory",
+            REMOVE_FROM_ARMORY + " - Remove item from armory",
             SORT_BY_WEIGHT + " - Sort ammunition by weight",
             FIND_BY_PRICE + " - Find ammunition by price range",
             EXIT + " - Exit");
 
+    private static final String RECORD_HELP = String.join(
+            System.lineSeparator(),
+            "Enter item as type;name;weight;price;...  e.g.",
+            "  HELMET;Sallet;2.1;90;STEEL;30;true",
+            "  CUIRASS|GAUNTLETS|GREAVES;name;weight;price;material;"
+                    + "protection",
+            "  SHIELD;name;weight;price;material;protection;blockChance",
+            "  SWORD;name;weight;price;damage;bladeLength",
+            "  MACE;name;weight;price;damage;spiked",
+            "  DAGGER;name;weight;price;damage");
+
     private final Knight knight;
-    private final AmmunitionService service;
+    private final Armory armory;
+    private final AmmunitionService ammunitionService;
+    private final EquipmentService equipmentService;
+    private final AmmunitionParser parser;
     private final Scanner scanner;
     private final PrintStream out;
 
-    /**
-     * Creates a menu for the given knight.
-     *
-     * @param knight  knight whose ammunition is inspected
-     * @param service calculations over the ammunition
-     * @param in      source of the user's input
-     * @param out     destination of the output
-     */
-    public ConsoleMenu(Knight knight, AmmunitionService service,
+    public ConsoleMenu(Knight knight, Armory armory,
+            AmmunitionService ammunitionService,
+            EquipmentService equipmentService, AmmunitionParser parser,
             InputStream in, PrintStream out) {
         this.knight = Objects.requireNonNull(knight,
                 "Knight must not be null");
-        this.service = Objects.requireNonNull(service,
-                "Service must not be null");
+        this.armory = Objects.requireNonNull(armory,
+                "Armory must not be null");
+        this.ammunitionService = Objects.requireNonNull(ammunitionService,
+                "Ammunition service must not be null");
+        this.equipmentService = Objects.requireNonNull(equipmentService,
+                "Equipment service must not be null");
+        this.parser = Objects.requireNonNull(parser,
+                "Parser must not be null");
         this.scanner = new Scanner(Objects.requireNonNull(in,
                 "Input must not be null"));
         this.out = Objects.requireNonNull(out, "Output must not be null");
     }
 
-    /**
-     * Shows the menu and handles the chosen options until the user exits
-     * or the input ends.
-     */
     public void run() {
         out.println("Knight: " + knight);
         boolean running = true;
@@ -83,23 +91,42 @@ public class ConsoleMenu {
     }
 
     private boolean handle(String choice) {
-        switch (choice) {
-        case SHOW_EQUIPMENT:
-            showEquipment();
-            return true;
-        case SORT_BY_WEIGHT:
-            showSortedByWeight();
-            return true;
-        case FIND_BY_PRICE:
-            findByPriceRange();
-            return true;
-        case EXIT:
-            out.println("Farewell!");
-            return false;
-        default:
-            out.println("Unknown option: " + choice);
-            return true;
+        try {
+            switch (choice) {
+            case SHOW_EQUIPMENT:
+                showEquipment();
+                break;
+            case SHOW_ARMORY:
+                showArmory();
+                break;
+            case EQUIP:
+                equipFromArmory();
+                break;
+            case UNEQUIP:
+                unequip();
+                break;
+            case ADD_TO_ARMORY:
+                addToArmory();
+                break;
+            case REMOVE_FROM_ARMORY:
+                removeFromArmory();
+                break;
+            case SORT_BY_WEIGHT:
+                showSortedByWeight();
+                break;
+            case FIND_BY_PRICE:
+                findByPriceRange();
+                break;
+            case EXIT:
+                out.println("Farewell!");
+                return false;
+            default:
+                out.println("Unknown option: " + choice);
+            }
+        } catch (IllegalArgumentException | KnightException e) {
+            out.println("Error: " + e.getMessage());
         }
+        return true;
     }
 
     private void showEquipment() {
@@ -112,12 +139,66 @@ public class ConsoleMenu {
         out.printf(Locale.ROOT, "Total weight: %.2f of %.2f kg%n",
                 knight.getTotalWeight(), knight.getMaxCarryWeight());
         out.printf(Locale.ROOT, "Total cost: %.2f gold%n",
-                service.calculateTotalCost(items));
+                ammunitionService.calculateTotalCost(items));
+    }
+
+    private void showArmory() {
+        out.println("Armory:");
+        printNumbered(armory.getItems());
+    }
+
+    private void equipFromArmory() {
+        showArmory();
+        Integer number = readNumber("Item number: ", armory.size());
+        if (number == null) {
+            return;
+        }
+        Ammunition item = armory.get(number - 1);
+        Optional<Ammunition> replaced = equipmentService.equipFromArmory(
+                knight, armory, number - 1);
+        out.println(knight.getName() + " put on " + item.getName());
+        replaced.ifPresent(old -> out.println(old.getName()
+                + " returned to the armory"));
+    }
+
+    private void unequip() {
+        List<Ammunition> worn = knight.getAmmunition();
+        out.println("Worn ammunition:");
+        printNumbered(worn);
+        Integer number = readNumber("Item number: ", worn.size());
+        if (number == null) {
+            return;
+        }
+        Ammunition item = worn.get(number - 1);
+        equipmentService.unequipToArmory(knight, armory, item.getSlot());
+        out.println(item.getName() + " returned to the armory");
+    }
+
+    private void addToArmory() {
+        out.println(RECORD_HELP);
+        out.print("Item: ");
+        String record = readLine();
+        if (record == null) {
+            return;
+        }
+        Ammunition item = parser.parse(record.trim());
+        armory.add(item);
+        out.println("Added to the armory: " + item.getName());
+    }
+
+    private void removeFromArmory() {
+        showArmory();
+        Integer number = readNumber("Item number: ", armory.size());
+        if (number == null) {
+            return;
+        }
+        Ammunition removed = armory.remove(number - 1);
+        out.println("Removed from the armory: " + removed.getName());
     }
 
     private void showSortedByWeight() {
         out.println("Ammunition from the lightest to the heaviest:");
-        printItems(service.sortByWeight(knight.getAmmunition()));
+        printItems(ammunitionService.sortByWeight(knight.getAmmunition()));
     }
 
     private void findByPriceRange() {
@@ -129,15 +210,32 @@ public class ConsoleMenu {
         if (maxPrice == null) {
             return;
         }
-        try {
-            List<Ammunition> found = service.findByPriceRange(
-                    knight.getAmmunition(), minPrice, maxPrice);
-            out.println("Ammunition priced from " + minPrice + " to "
-                    + maxPrice + ":");
-            printItems(found);
-        } catch (IllegalArgumentException e) {
-            out.println(e.getMessage());
+        List<Ammunition> found = ammunitionService.findByPriceRange(
+                knight.getAmmunition(), minPrice, maxPrice);
+        out.println("Ammunition priced from " + minPrice + " to "
+                + maxPrice + ":");
+        printItems(found);
+    }
+
+    private Integer readNumber(String prompt, int count) {
+        if (count == 0) {
+            return null;
         }
+        out.print(prompt);
+        String line = readLine();
+        if (line == null) {
+            return null;
+        }
+        try {
+            int number = Integer.parseInt(line.trim());
+            if (number >= 1 && number <= count) {
+                return number;
+            }
+        } catch (NumberFormatException e) {
+            // reported below together with out-of-range numbers
+        }
+        out.println("Invalid number: " + line.trim());
+        return null;
     }
 
     private BigDecimal readPrice(String prompt) {
@@ -156,6 +254,15 @@ public class ConsoleMenu {
 
     private String readLine() {
         return scanner.hasNextLine() ? scanner.nextLine() : null;
+    }
+
+    private void printNumbered(List<Ammunition> items) {
+        if (items.isEmpty()) {
+            out.println("  empty");
+        }
+        for (int i = 0; i < items.size(); i++) {
+            out.printf("  %2d. %s%n", i + 1, items.get(i));
+        }
     }
 
     private void printItems(List<Ammunition> items) {
